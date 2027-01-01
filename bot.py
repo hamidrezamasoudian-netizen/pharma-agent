@@ -1,5 +1,5 @@
 """Entry point for the Pharma Agent. The implementation is intentionally readable."""
-from agent_core import main
+from post_guard import run
 
 if __name__ == "__main__":
-    main()
+    run()
