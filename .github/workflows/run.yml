@@ -2,9 +2,8 @@ name: Run Pharma Agent
 
 on:
   schedule:
-    # هر روز ساعت ۱۰:۰۰ و ۲۲:۰۰ به وقت تهران = ۰۶:۳۰ و ۱۸:۳۰ UTC
+    # فقط یک بار در روز: ساعت ۱۰:۰۰ به وقت تهران = ۰۶:۳۰ UTC
     - cron: '30 6 * * *'
-    - cron: '30 18 * * *'
   workflow_dispatch:
     inputs:
       topic:
@@ -14,6 +13,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: pharma-agent-publish
+  cancel-in-progress: false
 
 jobs:
   run-bot:
@@ -61,14 +64,13 @@ jobs:
           MANUAL_UPLOAD_MODE: "true"
           CUSTOM_TOPIC: ${{ github.event.inputs.topic }}
         run: python bot.py
-      - name: Save topic history state
+      - name: Save topic history and posted state
         if: always()
         run: |
-          if [ -f state/topic_history.json ]; then
-            git config user.name "pharma-agent-bot"
-            git config user.email "bot@users.noreply.github.com"
-            git add state/topic_history.json
-            git diff --staged --quiet || git commit -m "chore: update topic history"
-            git push
-          fi
-
+          git config user.name "pharma-agent-bot"
+          git config user.email "bot@users.noreply.github.com"
+          for f in state/topic_history.json state/posted_history.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          git diff --staged --quiet || git commit -m "chore: update topic history and posted state"
+          git push || true
