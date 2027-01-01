@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pharma-agent-bridge
+  group: pharma-agent-publish
   cancel-in-progress: false
 
 jobs:
@@ -82,7 +82,7 @@ jobs:
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git diff --staged --quiet || git commit -m "chore: update topic history and posted state"
-          git push || true
+          git push
 
 
       - name: Save pending approvals state
